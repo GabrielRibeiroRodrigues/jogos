@@ -24,11 +24,13 @@ class Level:
         self.bgWidth = self.background.get_width()
         self.hasEndPortal = False
         self.endPortalRect = None
+        self.enemy_projectiles = []
 
     def loadLevel(self, levelname):
         self.entityList = []
         self.hasEndPortal = False
         self.endPortalRect = None
+        self.enemy_projectiles = []
         with open("./levels/{}.json".format(levelname)) as jsonData:
             data = json.load(jsonData)
             self.loadLayers(data)
@@ -104,6 +106,10 @@ class Level:
 
     def updateEntities(self, cam):
         player = cam.entity
+        for proj in self.enemy_projectiles[:]:
+            proj.update(cam, [])
+            if not proj.alive:
+                self.enemy_projectiles.remove(proj)
         for entity in self.entityList[:]:
             entity.update(cam)
             if entity.alive is None:

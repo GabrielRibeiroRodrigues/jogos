@@ -85,6 +85,7 @@ class Yasmin(EntityBase):
         self.camera.move()
         self.applyGravity()
         self.checkEntityCollision()
+        self._checkEnemyProjectiles()
         self.input.checkForInput()
         if self.onGround and not self.was_on_ground:
             FX.dust(self.rect.centerx, self.rect.bottom)
@@ -121,6 +122,11 @@ class Yasmin(EntityBase):
                     else:
                         FX.hitstop(3)
                         FX.shake(4, 2)
+        for proj in self.levelObj.enemy_projectiles:
+            if proj.alive and hitbox.colliderect(proj.rect):
+                proj.alive = False
+                FX.hit_sparks(proj.rect.centerx, proj.rect.centery, heading)
+                self.sound.play_sfx(self.sound.kick)
 
     def _updateProjectiles(self):
         for proj in self.projectiles[:]:
@@ -141,6 +147,12 @@ class Yasmin(EntityBase):
                 elif ent.type == "Checkpoint":
                     ent.activate()
                     self.checkpoint = ent.tile_pos
+
+    def _checkEnemyProjectiles(self):
+        for proj in self.levelObj.enemy_projectiles:
+            if proj.alive and proj.rect.colliderect(self.rect):
+                proj.alive = False
+                self.take_damage(proj.rect.centerx)
 
     def _onCollisionWithItem(self, item):
         if item in self.levelObj.entityList:
@@ -197,7 +209,10 @@ class Yasmin(EntityBase):
         direction = self.traits["goTrait"].heading
         px = self.rect.centerx
         py = self.rect.centery - 4
-        self.projectiles.append(Projectile(px, py, direction, self.screen))
+        self.projectiles.append(
+            Projectile(px, py, direction, self.screen, owner="player",
+                       level=self.levelObj)
+        )
 
     def bounce(self):
         self.traits["bounceTrait"].jump = True
