@@ -33,10 +33,25 @@ class Dashboard(Font):
             pygame.draw.rect(self.screen, (255, 255, 255), (250, 22, 100, 16), 1)
             self.drawText("ARMA", 260, 20, 10)
 
+        if self.yasmin and self.state != "menu":
+            self.drawHearts()
+
         self.ticks += 1
         if self.ticks == 60:
             self.ticks = 0
             self.time += 1
+
+    def drawHearts(self):
+        y = 58
+        for i in range(self.yasmin.max_hearts):
+            x = 52 + i * 26
+            color = (255, 60, 80) if i < self.yasmin.hearts else (70, 70, 80)
+            pygame.draw.circle(self.screen, color, (x + 4, y + 4), 5)
+            pygame.draw.circle(self.screen, color, (x + 12, y + 4), 5)
+            pygame.draw.polygon(
+                self.screen, color,
+                [(x - 1, y + 6), (x + 17, y + 6), (x + 8, y + 17)],
+            )
 
     def pointString(self):
         return "{:06d}".format(self.points)

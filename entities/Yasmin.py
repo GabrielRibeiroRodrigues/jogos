@@ -2,6 +2,7 @@ import pygame
 
 from classes import FX
 from classes import Screen
+from classes.CombatRules import is_stomp, apply_damage
 from classes.Animation import Animation
 from classes.Camera import Camera
 from classes.Collider import Collider
@@ -63,6 +64,9 @@ class Yasmin(EntityBase):
         self.pause = False
         self.pauseObj = Pause(screen, self, dashboard)
         self.was_on_ground = False
+        self.max_hearts = 3
+        self.hearts = 3
+        self.checkpoint = None
 
     def update(self):
         if self.invincibilityFrames > 0:
@@ -147,10 +151,37 @@ class Yasmin(EntityBase):
         block.triggered = True
 
     def _onCollisionWithMob(self, mob, collisionState):
-        if (mob.alive and mob.alive is not None
-                and mob.hit_stun == 0
-                and collisionState.isColliding
-                and not self.invincibilityFrames):
+        if not (mob.alive and mob.alive is not None):
+            return
+        if getattr(mob, "no_contact_damage", False):
+            return
+        if is_stomp(self.vel.y, self.rect.bottom, mob.rect):
+            self.bounce()
+            self.sound.play_sfx(self.sound.stomp)
+            if getattr(mob, "is_boss", False):
+                return
+            if mob.hit_stun == 0:
+                heading = 1 if mob.rect.centerx >= self.rect.centerx else -1
+                mob.on_hit(heading, damage=1, knockback=2, pop=0)
+                FX.hit_sparks(mob.rect.centerx, mob.rect.top, heading)
+                FX.hitstop(3)
+            return
+        if mob.hit_stun == 0:
+            self.take_damage(mob.rect.centerx)
+
+    def take_damage(self, from_x):
+        self.hearts, self.invincibilityFrames, applied = apply_damage(
+            self.hearts, self.invincibilityFrames
+        )
+        if not applied:
+            return
+        self.sound.play_sfx(self.sound.bump)
+        direction = 1 if self.rect.centerx >= from_x else -1
+        self.vel.x = 4 * direction
+        self.vel.y = -5
+        FX.shake(6, 3)
+        FX.hitstop(4)
+        if self.hearts <= 0:
             self.gameOver()
 
     def activatePowerup(self):
