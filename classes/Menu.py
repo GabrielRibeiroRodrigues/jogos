@@ -2,6 +2,7 @@ import json
 import sys
 import pygame
 
+from classes.HowToPlay import HowToPlay
 from classes.Spritesheet import Spritesheet
 
 
@@ -16,6 +17,7 @@ class Menu:
         self.music = True
         self.sfx = True
         self.dashboard = dashboard
+        self.howToPlay = HowToPlay(screen, dashboard)
         self.spritesheet = Spritesheet("./img/title_screen.png")
         self.menu_banner = self.spritesheet.image_at(
             0, 60, 2, colorkey=[255, 0, 220], ignoreTileSize=True,
@@ -39,18 +41,10 @@ class Menu:
             self.drawSettings()
 
     def drawDot(self):
-        if self.state == 0:
-            self.screen.blit(self.menu_dot, (145, 273))
-            self.screen.blit(self.menu_dot2, (145, 313))
-            self.screen.blit(self.menu_dot2, (145, 353))
-        elif self.state == 1:
-            self.screen.blit(self.menu_dot, (145, 313))
-            self.screen.blit(self.menu_dot2, (145, 273))
-            self.screen.blit(self.menu_dot2, (145, 353))
-        elif self.state == 2:
-            self.screen.blit(self.menu_dot, (145, 353))
-            self.screen.blit(self.menu_dot2, (145, 273))
-            self.screen.blit(self.menu_dot2, (145, 313))
+        positions = [253, 293, 333, 373]
+        for i, y in enumerate(positions):
+            dot = self.menu_dot if self.state == i else self.menu_dot2
+            self.screen.blit(dot, (145, y))
 
     def loadSettings(self, url):
         try:
@@ -80,9 +74,10 @@ class Menu:
 
     def drawMenu(self):
         self.drawDot()
-        self.dashboard.drawText("JOGAR", 180, 280, 24)
-        self.dashboard.drawText("OPCOES", 180, 320, 24)
-        self.dashboard.drawText("SAIR", 180, 360, 24)
+        self.dashboard.drawText("JOGAR",      180, 260, 24)
+        self.dashboard.drawText("COMO JOGAR", 180, 300, 24)
+        self.dashboard.drawText("OPCOES",     180, 340, 24)
+        self.dashboard.drawText("SAIR",       180, 380, 24)
 
     def drawMenuBackground(self, withBanner=True):
         self.screen.blit(self.level.background, (0, 0))
@@ -120,18 +115,15 @@ class Menu:
         )
 
     def drawSettings(self):
-        self.drawDot()
-        self.dashboard.drawText("MUSICA", 180, 280, 24)
-        if self.music:
-            self.dashboard.drawText("SIM", 340, 280, 24)
-        else:
-            self.dashboard.drawText("NAO", 340, 280, 24)
-        self.dashboard.drawText("SONS", 180, 320, 24)
-        if self.sfx:
-            self.dashboard.drawText("SIM", 340, 320, 24)
-        else:
-            self.dashboard.drawText("NAO", 340, 320, 24)
-        self.dashboard.drawText("VOLTAR", 180, 360, 24)
+        settings_positions = [253, 293, 333]
+        for i, y in enumerate(settings_positions):
+            dot = self.menu_dot if self.state == i else self.menu_dot2
+            self.screen.blit(dot, (145, y))
+        self.dashboard.drawText("MUSICA", 180, 260, 24)
+        self.dashboard.drawText("SIM" if self.music else "NAO", 340, 260, 24)
+        self.dashboard.drawText("SONS", 180, 300, 24)
+        self.dashboard.drawText("SIM" if self.sfx else "NAO", 340, 300, 24)
+        self.dashboard.drawText("VOLTAR", 180, 340, 24)
 
     def checkInput(self):
         events = pygame.event.get()
@@ -151,16 +143,19 @@ class Menu:
                     if self.state > 0:
                         self.state -= 1
                 elif event.key == pygame.K_DOWN or event.key == pygame.K_j:
-                    if self.state < 2:
+                    max_state = 2 if self.inSettings else 3
+                    if self.state < max_state:
                         self.state += 1
                 elif event.key == pygame.K_RETURN:
                     if not self.inSettings:
                         if self.state == 0:
                             self.start = True
                         elif self.state == 1:
+                            self.howToPlay.show()
+                        elif self.state == 2:
                             self.inSettings = True
                             self.state = 0
-                        elif self.state == 2:
+                        elif self.state == 3:
                             pygame.quit()
                             sys.exit()
                     else:
