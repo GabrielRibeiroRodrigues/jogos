@@ -1,6 +1,7 @@
 import sys
 import pygame
 
+from classes import FX
 from classes import Screen
 from classes.Dashboard import Dashboard
 from classes.GameOverScreen import GameOverScreen
@@ -26,6 +27,10 @@ def run_phase(screen, sound, dashboard, phase_name, phase_display):
     yasmin = Yasmin(0, 0, level, screen, dashboard, sound)
     dashboard.yasmin = yasmin
 
+    FX.reset()
+    FX.phase_banner("FASE " + phase_display)
+    FX.fade_in(30)
+
     clock = pygame.time.Clock()
 
     while True:
@@ -33,12 +38,21 @@ def run_phase(screen, sound, dashboard, phase_name, phase_display):
             "Crazy World - Fase {} - {:d} FPS".format(phase_display, int(clock.get_fps()))
         )
 
+        if FX.hitstop_active():
+            FX.tick_hitstop()
+            pygame.event.pump()
+            Screen.present()
+            clock.tick(60)
+            continue
+
         if yasmin.pause:
             yasmin.pauseObj.update()
         else:
             level.drawLevel(yasmin.camera)
-            dashboard.update()
             yasmin.update()
+            FX.update()
+            FX.draw_world(screen, yasmin.camera)
+            dashboard.update()
 
         Screen.present()
         clock.tick(60)

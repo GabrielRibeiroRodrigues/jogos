@@ -1,5 +1,7 @@
 import pygame
 
+from classes import FX
+
 
 class DashTrait:
     def __init__(self, entity):
@@ -31,6 +33,7 @@ class DashTrait:
                 # Direction from GoTrait heading
                 direction = self.entity.traits["goTrait"].heading
                 self.entity.vel.x = self.dashSpeed * direction
+                FX.dust(self.entity.rect.centerx, self.entity.rect.bottom, count=10)
 
         self.wasShiftPressed = shiftPressed
 

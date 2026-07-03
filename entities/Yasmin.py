@@ -1,5 +1,6 @@
 import pygame
 
+from classes import FX
 from classes import Screen
 from classes.Animation import Animation
 from classes.Camera import Camera
@@ -61,6 +62,7 @@ class Yasmin(EntityBase):
         self.go_to_menu = False
         self.pause = False
         self.pauseObj = Pause(screen, self, dashboard)
+        self.was_on_ground = False
 
     def update(self):
         if self.invincibilityFrames > 0:
@@ -80,6 +82,9 @@ class Yasmin(EntityBase):
         self.applyGravity()
         self.checkEntityCollision()
         self.input.checkForInput()
+        if self.onGround and not self.was_on_ground:
+            FX.dust(self.rect.centerx, self.rect.bottom)
+        self.was_on_ground = self.onGround
 
     def moveYasmin(self):
         self.rect.y += self.vel.y
