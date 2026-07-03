@@ -1,6 +1,8 @@
 import sys
 import pygame
 
+from classes import Screen
+
 
 class VictoryScreen:
     def __init__(self, screen, dashboard):
@@ -27,5 +29,5 @@ class VictoryScreen:
             self.screen.blit(title, (w // 2 - title.get_width() // 2, h // 2 - 80))
             self.screen.blit(subtitle, (w // 2 - subtitle.get_width() // 2, h // 2))
             self.screen.blit(hint, (w // 2 - hint.get_width() // 2, h // 2 + 60))
-            pygame.display.flip()
+            Screen.present()
             clock.tick(60)

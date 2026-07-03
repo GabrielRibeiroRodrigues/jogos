@@ -1,6 +1,7 @@
 import sys
 import pygame
 
+from classes import Screen
 from classes.Dashboard import Dashboard
 from classes.GameOverScreen import GameOverScreen
 from classes.Level import Level
@@ -11,7 +12,6 @@ from entities.Yasmin import Yasmin
 
 PHASES = ["Phase1", "Phase2", "Phase3"]
 PHASE_NAMES = ["1", "2", "3"]
-windowSize = 640, 480
 
 
 def run_phase(screen, sound, dashboard, phase_name, phase_display):
@@ -40,7 +40,7 @@ def run_phase(screen, sound, dashboard, phase_name, phase_display):
             dashboard.update()
             yasmin.update()
 
-        pygame.display.update()
+        Screen.present()
         clock.tick(60)
 
         if yasmin.restart_phase:
@@ -60,7 +60,8 @@ def make_menu_level(screen, sound, dashboard):
 def main():
     pygame.mixer.pre_init(44100, -16, 2, 4096)
     pygame.init()
-    screen = pygame.display.set_mode(windowSize)
+    Screen.init()
+    screen = Screen.get_surface()
     pygame.display.set_caption("Crazy World")
 
     sound = Sound()

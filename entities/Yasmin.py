@@ -1,5 +1,6 @@
 import pygame
 
+from classes import Screen
 from classes.Animation import Animation
 from classes.Camera import Camera
 from classes.Collider import Collider
@@ -166,10 +167,10 @@ class Yasmin(EntityBase):
                 i,
             )
             self.screen.blit(srf, (0, 0))
-            pygame.display.update()
+            Screen.present()
             self.input.checkForInput()
         while self.sound.music_channel.get_busy():
-            pygame.display.update()
+            Screen.present()
             self.input.checkForInput()
         self.restart_phase = True
 

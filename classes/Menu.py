@@ -2,6 +2,7 @@ import json
 import sys
 import pygame
 
+from classes import Screen
 from classes.HowToPlay import HowToPlay
 from classes.Spritesheet import Spritesheet
 
@@ -177,4 +178,4 @@ class Menu:
                             self.saveSettings("./settings.json")
                         elif self.state == 2:
                             self.inSettings = False
-        pygame.display.update()
+        Screen.present()

@@ -1,6 +1,7 @@
 import pygame
 import sys
 
+from classes import Screen
 from classes.Spritesheet import Spritesheet
 from classes.GaussianBlur import GaussianBlur
 
@@ -25,7 +26,7 @@ class Pause:
         self.dashboard.drawText("CONTINUAR", 150, 280, 32)
         self.dashboard.drawText("MENU", 150, 320, 32)
         self.drawDot()
-        pygame.display.update()
+        Screen.present()
         self.checkInput()
 
     def drawDot(self):

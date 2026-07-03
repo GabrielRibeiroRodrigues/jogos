@@ -1,6 +1,8 @@
 import sys
 import pygame
 
+from classes import Screen
+
 
 class HowToPlay:
     def __init__(self, screen, dashboard):
@@ -72,5 +74,5 @@ class HowToPlay:
             hint = font_body.render("Pressione ENTER ou ESC para voltar", True, (100, 100, 120))
             self.screen.blit(hint, (w // 2 - hint.get_width() // 2, h - 35))
 
-            pygame.display.flip()
+            Screen.present()
             clock.tick(60)
