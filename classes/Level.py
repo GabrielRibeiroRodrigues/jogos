@@ -39,10 +39,10 @@ class Level:
         self.boss = None
         with open("./levels/{}.json".format(levelname)) as jsonData:
             data = json.load(jsonData)
+            self.levelLength = data["length"]
             self.loadLayers(data)
             self.loadObjects(data)
             self.loadEntities(data)
-            self.levelLength = data["length"]
 
     def loadEntities(self, data):
         entities = data.get("level", {}).get("entities", {})

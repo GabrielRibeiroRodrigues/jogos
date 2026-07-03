@@ -91,6 +91,7 @@ def main():
     menu = Menu(screen, dashboard, menu_level, sound)
     dashboard.state = "menu"
 
+    FX.reset()
     while not menu.start:
         menu.update()
 
@@ -127,6 +128,7 @@ def main():
 
 
 def _back_to_menu(screen, sound, dashboard, menu):
+    FX.reset()
     dashboard.state = "menu"
     dashboard.points = 0
     dashboard.time = 0
