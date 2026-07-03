@@ -109,6 +109,7 @@ def tick_hitstop():
 def fade_in(frames):
     """Comeca preto e clareia ao longo de `frames` (chamar update() por frame)."""
     global _fade_alpha, _fade_step
+    frames = max(1, frames)
     _fade_alpha = 255
     # teto da divisao: garante alpha==0 em ate `frames` updates
     _fade_step = -max(1, (255 + frames - 1) // frames)

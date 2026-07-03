@@ -59,6 +59,12 @@ def test_fade_in_reaches_zero():
     assert FX._fade_alpha == 0
 
 
+def test_fade_in_zero_frames_does_not_crash():
+    FX.fade_in(0)
+    FX.update()
+    assert FX._fade_alpha == 0
+
+
 def test_banner_expires():
     FX.phase_banner("FASE 1")
     assert FX._banner is not None
