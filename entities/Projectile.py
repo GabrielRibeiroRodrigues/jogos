@@ -22,7 +22,7 @@ class Projectile:
         for entity in entityList:
             if entity.alive and entity.alive is not None and entity.type == "Mob":
                 if self.rect.colliderect(entity.rect):
-                    entity.on_hit(self.direction)
+                    entity.on_hit(self.direction, damage=99, knockback=6)
                     self.alive = False
                     return
         pygame.draw.ellipse(

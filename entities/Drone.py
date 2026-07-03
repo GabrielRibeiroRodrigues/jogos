@@ -1,9 +1,9 @@
 import pygame
 
+from classes import FX
 from classes.Animation import Animation
 from classes.Collider import Collider
 from classes.EntityCollider import EntityCollider
-from classes.Maths import Vec2D
 from entities.EntityBase import EntityBase
 from traits.leftrightwalk import LeftRightWalkTrait
 
@@ -27,7 +27,6 @@ class Drone(EntityBase):
         self.dashboard = dashboard
         self.levelObj = level
         self.sound = sound
-        self.textPos = Vec2D(0, 0)
 
     def update(self, camera):
         if self.alive is None:
@@ -48,26 +47,26 @@ class Drone(EntityBase):
             if self.hit_stun == 0 and self.hp <= 0:
                 self.alive = False
                 self.timer = 0
-                self.textPos = Vec2D(self.rect.x + 3, self.rect.y)
                 self.dashboard.points += 100
-            if (self.hit_stun // 4) % 2 == 0:
-                self._draw(camera)
+                FX.explosion(self.rect.centerx, self.rect.centery, (120, 220, 255))
+                FX.float_text("100", self.rect.x + 3, self.rect.y)
+                FX.shake(6, 3)
+            self._draw(camera, flash=(self.hit_stun // 2) % 2 == 0)
             return
 
         self.leftrightTrait.update()
         self._draw(camera)
         self.animation.update()
 
-    def _draw(self, camera):
-        self.screen.blit(
-            self.animation.image,
-            (self.rect.x + camera.x, self.rect.y),
-        )
+    def _draw(self, camera, flash=False):
+        image = self.animation.image
+        if flash:
+            image = image.copy()
+            image.fill((180, 180, 180), special_flags=pygame.BLEND_RGB_ADD)
+        self.screen.blit(image, (self.rect.x + camera.x, self.rect.y))
 
     def _onDead(self, camera):
         if self.timer < self.timeAfterDeath:
-            self.textPos.y -= 0.5
-            self.dashboard.drawText("100", self.textPos.x + camera.x, self.textPos.y, 8)
             self.screen.blit(
                 self.spriteCollection.get("drone-flat").image,
                 (self.rect.x + camera.x, self.rect.y),

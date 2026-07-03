@@ -22,12 +22,13 @@ class EntityBase(object):
         self.hit_stun = 0
         self.knockback_vel = 0
 
-    def on_hit(self, direction):
-        """direction: 1=right, -1=left (knockback vai nessa direção)"""
-        self.hp -= 1
+    def on_hit(self, direction, damage=1, knockback=4, pop=-2):
+        """direction: 1=direita, -1=esquerda (knockback vai nessa direcao)."""
+        self.hp -= damage
         self.hit_stun = 20
-        self.knockback_vel = direction * 4
-        
+        self.knockback_vel = direction * knockback
+        self.vel.y = pop
+
     def applyGravity(self):
         if self.obeyGravity:
             self.vel.y += self.gravity
