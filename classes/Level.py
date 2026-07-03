@@ -10,6 +10,7 @@ from entities.WeaponPowerup import WeaponPowerup
 from entities.PowerBox import PowerBox
 from entities.MovingPlatform import MovingPlatform
 from entities.Sentry import Sentry
+from entities.Boss import Boss
 
 
 class Level:
@@ -26,12 +27,16 @@ class Level:
         self.hasEndPortal = False
         self.endPortalRect = None
         self.enemy_projectiles = []
+        self.endPortalActive = True
+        self.boss = None
 
     def loadLevel(self, levelname):
         self.entityList = []
         self.hasEndPortal = False
         self.endPortalRect = None
         self.enemy_projectiles = []
+        self.endPortalActive = True
+        self.boss = None
         with open("./levels/{}.json".format(levelname)) as jsonData:
             data = json.load(jsonData)
             self.loadLayers(data)
@@ -56,6 +61,11 @@ class Level:
                 self.entityList.append(
                     Sentry(self.screen, x, y, self, self.sound, self.dashboard)
                 )
+            for x, y in entities.get("Boss", []):
+                self.boss = Boss(self.screen, x, y, self,
+                                 self.sound, self.dashboard)
+                self.entityList.append(self.boss)
+                self.endPortalActive = False
         except Exception:
             pass
 
@@ -134,6 +144,8 @@ class Level:
                             player.rect.y += platform.vel
 
     def checkEndPortal(self, yasminRect):
+        if not self.endPortalActive:
+            return False
         if not self.hasEndPortal or self.endPortalRect is None:
             return False
         return yasminRect.colliderect(self.endPortalRect)
@@ -157,7 +169,7 @@ class Level:
                         x + camera.pos.x, y, self.screen
                     )
             self.updateEntities(camera)
-            if self.hasEndPortal and self.endPortalRect:
+            if self.hasEndPortal and self.endPortalRect and self.endPortalActive:
                 drawRect = pygame.Rect(
                     self.endPortalRect.x + camera.x,
                     self.endPortalRect.y,

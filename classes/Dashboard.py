@@ -36,6 +36,18 @@ class Dashboard(Font):
         if self.yasmin and self.state != "menu":
             self.drawHearts()
 
+        if self.yasmin is not None:
+            boss = getattr(self.yasmin.levelObj, "boss", None)
+            if boss is not None and boss.alive and boss.activated \
+                    and boss.brain.state not in ("dying", "dead"):
+                ratio = boss.brain.hp / boss.brain.max_hp
+                self.drawText("MEGA BOT", 250, 55, 14)
+                pygame.draw.rect(self.screen, (0, 0, 0), (168, 74, 304, 14))
+                pygame.draw.rect(self.screen, (200, 40, 40),
+                                 (170, 76, int(300 * ratio), 10))
+                pygame.draw.rect(self.screen, (255, 255, 255),
+                                 (170, 76, 300, 10), 1)
+
         self.ticks += 1
         if self.ticks == 60:
             self.ticks = 0
