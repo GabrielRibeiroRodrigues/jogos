@@ -96,10 +96,27 @@ class Yasmin(EntityBase):
         hitbox = self.meleeTrait.get_hitbox()
         if hitbox is None:
             return
+        heading = self.traits["goTrait"].heading
         for ent in self.levelObj.entityList:
             if ent.alive and ent.alive is not None and ent.type == "Mob":
+                if ent in self.meleeTrait.hit_entities:
+                    continue
                 if hitbox.colliderect(ent.rect):
-                    ent.on_hit(self.traits["goTrait"].heading)
+                    self.meleeTrait.hit_entities.add(ent)
+                    ent.on_hit(
+                        heading,
+                        damage=self.meleeTrait.current_damage(),
+                        knockback=self.meleeTrait.current_knockback(),
+                        pop=self.meleeTrait.current_pop(),
+                    )
+                    self.sound.play_sfx(self.sound.kick)
+                    FX.hit_sparks(hitbox.centerx, hitbox.centery, heading)
+                    if self.meleeTrait.combo_stage == 3:
+                        FX.hitstop(5)
+                        FX.shake(6, 3)
+                    else:
+                        FX.hitstop(3)
+                        FX.shake(4, 2)
 
     def _updateProjectiles(self):
         for proj in self.projectiles[:]:
