@@ -3,7 +3,6 @@ import random
 import pygame
 
 from classes import FX
-from classes.Collider import Collider
 from entities.BossBrain import BossBrain
 from entities.EntityBase import EntityBase
 from entities.Projectile import Projectile
@@ -20,7 +19,6 @@ class Boss(EntityBase):
         self.levelObj = level
         self.sound = sound
         self.dashboard = dashboard
-        self.collision = Collider(self, level)
         self.brain = BossBrain()
         self.type = "Mob"
         self.is_boss = True

@@ -22,6 +22,8 @@ class Projectile:
             return False
         col = self.rect.centerx // 32
         row = self.rect.centery // 32
+        if col < 0 or row < 0:
+            return True
         try:
             tile = self.level.level[row][col]
         except IndexError:

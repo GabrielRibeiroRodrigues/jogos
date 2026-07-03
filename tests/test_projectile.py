@@ -55,3 +55,16 @@ def test_projectile_dies_on_solid_tile():
     for _ in range(5):
         p.update(FakeCam(), [])
     assert not p.alive
+
+
+def test_projectile_dies_past_left_edge():
+    class FakeTile:
+        rect = None
+
+    class FakeLevelObj:
+        level = [[FakeTile() for _ in range(10)] for _ in range(10)]
+
+    p = Projectile(4, 100, -1, screen=None, level=FakeLevelObj())
+    for _ in range(3):
+        p.update(FakeCam(), [])
+    assert not p.alive
