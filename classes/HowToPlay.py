@@ -17,16 +17,17 @@ class HowToPlay:
 
         controls = [
             ("MOVER",        "SETA ESQUERDA / DIREITA"),
-            ("PULAR",        "ESPACO ou SETA CIMA"),
-            ("CORRER",       "SHIFT ESQUERDO"),
-            ("ATACAR",       "CLIQUE ESQUERDO do mouse"),
+            ("PULAR",        "ESPACO ou SETA CIMA (2x no ar)"),
+            ("DASH",         "SHIFT ESQUERDO"),
+            ("ATACAR",       "CLIQUE ESQUERDO (3 cliques = combo)"),
             ("PAUSAR",       "ESC ou F5"),
         ]
         tips = [
-            "Colete gemas para ganhar pontos.",
-            "Pise nos inimigos para eliminá-los.",
-            "Chegue ao portal verde para avançar.",
-            "Plataformas moveis ajudam a cruzar abismos.",
+            "Encadeie 3 golpes: o terceiro e mais forte.",
+            "Pise nos inimigos para dana-los por cima.",
+            "Toque no beacon para salvar seu progresso na fase.",
+            "Destrua projeteis das torretas com seu golpe.",
+            "Derrote o MEGA BOT na Fase 3 para abrir o portal.",
         ]
 
         while True:
