@@ -138,6 +138,9 @@ class Yasmin(EntityBase):
                     self._onCollisionWithBlock(ent)
                 elif ent.type == "Mob":
                     self._onCollisionWithMob(ent, collisionState)
+                elif ent.type == "Checkpoint":
+                    ent.activate()
+                    self.checkpoint = ent.tile_pos
 
     def _onCollisionWithItem(self, item):
         if item in self.levelObj.entityList:

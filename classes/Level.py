@@ -3,6 +3,7 @@ import pygame
 
 from classes.Sprites import Sprites
 from classes.Tile import Tile
+from entities.Checkpoint import Checkpoint
 from entities.Drone import Drone
 from entities.HeavyBot import HeavyBot
 from entities.WeaponPowerup import WeaponPowerup
@@ -44,6 +45,10 @@ class Level:
                 self.addDrone(x, y)
             for x, y in entities.get("HeavyBot", []):
                 self.addHeavyBot(x, y)
+            for x, y in entities.get("Checkpoint", []):
+                self.entityList.append(
+                    Checkpoint(self.screen, x, y, self, self.sound)
+                )
         except Exception:
             pass
 
