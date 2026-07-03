@@ -61,7 +61,7 @@ class Drone(EntityBase):
     def _draw(self, camera, flash=False):
         image = self.animation.image
         if flash:
-            image = image.copy()
+            image = image.convert_alpha()
             image.fill((180, 180, 180), special_flags=pygame.BLEND_RGB_ADD)
         self.screen.blit(image, (self.rect.x + camera.x, self.rect.y))
 

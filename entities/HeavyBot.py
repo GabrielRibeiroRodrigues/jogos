@@ -64,7 +64,7 @@ class HeavyBot(EntityBase):
         if self.leftrightTrait.direction == 1:
             frame = pygame.transform.flip(frame, True, False)
         if flash:
-            frame = frame.copy()
+            frame = frame.convert_alpha()
             frame.fill((180, 180, 180), special_flags=pygame.BLEND_RGB_ADD)
         self.screen.blit(frame, (self.rect.x + camera.x, self.rect.y - 32))
 
