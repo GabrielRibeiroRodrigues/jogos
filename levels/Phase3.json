@@ -41,6 +41,9 @@
             "PowerBox": [
                 [13, 10], [43, 8], [58, 7]
             ],
+            "Sentry": [
+                [26, 13], [55, 13]
+            ],
             "MovingPlatform": [
                 [11, 11, "horizontal", 2, 1.5],
                 [22, 10, "horizontal", 2, 2.0],

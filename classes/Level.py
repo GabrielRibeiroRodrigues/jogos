@@ -9,6 +9,7 @@ from entities.HeavyBot import HeavyBot
 from entities.WeaponPowerup import WeaponPowerup
 from entities.PowerBox import PowerBox
 from entities.MovingPlatform import MovingPlatform
+from entities.Sentry import Sentry
 
 
 class Level:
@@ -50,6 +51,10 @@ class Level:
             for x, y in entities.get("Checkpoint", []):
                 self.entityList.append(
                     Checkpoint(self.screen, x, y, self, self.sound)
+                )
+            for x, y in entities.get("Sentry", []):
+                self.entityList.append(
+                    Sentry(self.screen, x, y, self, self.sound, self.dashboard)
                 )
         except Exception:
             pass
