@@ -238,7 +238,6 @@ class Level:
         self.entityList.append(
             PowerBox(
                 self.screen,
-                self.sprites.spriteCollection,
                 x,
                 y,
                 self.sound,
