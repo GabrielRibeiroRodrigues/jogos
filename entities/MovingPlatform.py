@@ -19,7 +19,6 @@ class MovingPlatform:
         self.startY = y * 32
         self.vel = speed  # current velocity, flips when reaching amplitude
         self.image = self._loadSprite()
-        self.collisionRect = self.rect.copy()
 
     def _loadSprite(self):
         try:
@@ -41,7 +40,6 @@ class MovingPlatform:
             self.rect.y, self.vel = self._clamp(
                 self.rect.y, self.startY, self.vel, self.amplitude
             )
-        self.collisionRect = self.rect.copy()
         self.draw(camera)
 
     @staticmethod

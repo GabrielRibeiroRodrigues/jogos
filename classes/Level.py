@@ -139,9 +139,9 @@ class Level:
                         player.vel.y = 0
                         player.onGround = True
                         if platform.direction == "horizontal":
-                            player.vel.x += platform.vel
+                            player.rect.x += int(platform.vel)
                         else:
-                            player.vel.y += platform.vel
+                            player.rect.y += int(platform.vel)
 
     def checkEndPortal(self, yasminRect):
         if not self.endPortalActive:

@@ -24,8 +24,6 @@ class PowerBox(EntityBase):
             PowerBox._FONT = pygame.font.SysFont("arial", 20, bold=True)
 
     def update(self, cam):
-        self._pulse = (self._pulse + 1) % 40
-
         if self.triggered:
             if not self.spawned:
                 self.level.addWeaponPowerup(self.rect.x // 32, self.rect.y // 32 - 1)
@@ -36,6 +34,8 @@ class PowerBox(EntityBase):
             elif self.time < self.maxTime * 2:
                 self.time += 1
                 self.rect.y += self.vel_anim
+        else:
+            self._pulse = (self._pulse + 1) % 40
 
         self._draw(cam)
 
