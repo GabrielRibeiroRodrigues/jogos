@@ -10,12 +10,9 @@ class Sprites:
         self.spriteCollection = self.loadSprites(
             [
                 "./sprites/Yasmin.json",
-                "./sprites/Bruno.json",
-                "./sprites/Koopa.json",
-                "./sprites/Animations.json",
+                "./sprites/Drone.json",
+                "./sprites/HeavyBot.json",
                 "./sprites/BackgroundSprites.json",
-                "./sprites/ItemAnimations.json",
-                "./sprites/RedMushroom.json",
                 "./sprites/Portal.json"
             ]
         )
