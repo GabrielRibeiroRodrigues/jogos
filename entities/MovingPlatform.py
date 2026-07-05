@@ -33,17 +33,26 @@ class MovingPlatform:
             return surf
 
     def update(self, camera):
-        # Move the platform
         if self.direction == "horizontal":
-            self.rect.x += self.vel
-            if abs(self.rect.x - self.startX) >= self.amplitude:
-                self.vel *= -1
-        else:  # vertical
-            self.rect.y += self.vel
-            if abs(self.rect.y - self.startY) >= self.amplitude:
-                self.vel *= -1
+            self.rect.x, self.vel = self._clamp(
+                self.rect.x, self.startX, self.vel, self.amplitude
+            )
+        else:
+            self.rect.y, self.vel = self._clamp(
+                self.rect.y, self.startY, self.vel, self.amplitude
+            )
         self.collisionRect = self.rect.copy()
         self.draw(camera)
+
+    @staticmethod
+    def _clamp(pos, start, vel, amplitude):
+        """Move pos por vel e garante que nao ultrapasse start±amplitude."""
+        new_pos = pos + vel
+        new_vel = vel
+        if abs(new_pos - start) >= amplitude:
+            new_vel = -vel
+            new_pos = start + amplitude * (1 if new_pos > start else -1)
+        return new_pos, new_vel
 
     def draw(self, camera):
         drawX = self.rect.x + camera.x
