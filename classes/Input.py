@@ -6,7 +6,7 @@ Estado continuo (setas/pulo/boost) e lido por frame em update().
 """
 import pygame
 from pygame.locals import (
-    K_LEFT, K_RIGHT, K_SPACE, K_UP, K_LSHIFT, K_h, K_j, K_k, K_l,
+    K_LEFT, K_RIGHT, K_SPACE, K_UP, K_LSHIFT, K_h, K_k, K_l,
 )
 
 

@@ -1,5 +1,3 @@
-import pygame
-
 from core import config
 from core import fx as FX
 from classes.CombatRules import is_stomp, apply_damage
