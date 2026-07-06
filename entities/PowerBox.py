@@ -1,12 +1,8 @@
-import pygame
-
 from entities.EntityBase import EntityBase
 
 
 class PowerBox(EntityBase):
-    _FONT = None  # inicializado na primeira instancia (pygame ja esta ativo)
-
-    def __init__(self, screen, x, y, sound, dashboard, level, gravity=0):
+    def __init__(self, screen, x, y, sound, dashboard, level, spriteColl, gravity=0):
         super().__init__(x, y, gravity)
         self.screen = screen
         self.type = "Block"
@@ -18,10 +14,8 @@ class PowerBox(EntityBase):
         self.dashboard = dashboard
         self.level = level
         self.vel_anim = 1
-        self._pulse = 0
-
-        if PowerBox._FONT is None:
-            PowerBox._FONT = pygame.font.SysFont("arial", 20, bold=True)
+        self.idle_image = spriteColl.get("powerbox_idle").image
+        self.depleted_image = spriteColl.get("powerbox_depleted").image
 
     def update(self, cam):
         if self.triggered:
@@ -34,20 +28,11 @@ class PowerBox(EntityBase):
             elif self.time < self.maxTime * 2:
                 self.time += 1
                 self.rect.y += self.vel_anim
-        else:
-            self._pulse = (self._pulse + 1) % 40
 
         self._draw(cam)
 
     def _draw(self, cam):
         dx = self.rect.x + cam.x
         dy = self.rect.y
-        if not self.triggered:
-            border = (0, 191, 255) if self._pulse < 20 else (0, 95, 143)
-            pygame.draw.rect(self.screen, (10, 26, 46), (dx, dy, 32, 32))
-            pygame.draw.rect(self.screen, border, (dx, dy, 32, 32), 2)
-            txt = self._FONT.render("?", True, (255, 255, 255))
-            self.screen.blit(txt, txt.get_rect(center=(dx + 16, dy + 16)))
-        else:
-            pygame.draw.rect(self.screen, (26, 26, 42), (dx, dy, 32, 32))
-            pygame.draw.rect(self.screen, (51, 51, 51), (dx, dy, 32, 32), 2)
+        image = self.depleted_image if self.triggered else self.idle_image
+        self.screen.blit(image, (dx, dy))

@@ -8,13 +8,19 @@ import pygame
 from core import fx as FX
 from core.scene import Scene
 from classes.Level import Level
-from classes.Spritesheet import Spritesheet
 
 ROW_START_Y = 253
 ROW_SPACING = 40
 DOT_X = 145
 LABEL_X = 180
 VALUE_X = 360
+
+
+def _make_cursor(color: tuple) -> pygame.Surface:
+    """Seta triangular simples desenhada em codigo (sem asset externo)."""
+    surf = pygame.Surface((20, 20), pygame.SRCALPHA)
+    pygame.draw.polygon(surf, color, [(2, 3), (2, 17), (17, 10)])
+    return surf
 
 
 class MenuScene(Scene):
@@ -28,13 +34,8 @@ class MenuScene(Scene):
         self.inSettings = False
         self.level = Level(screen, sound, dashboard)
         self.level.loadLevel("Phase1")
-        spritesheet = Spritesheet("./img/title_screen.png")
-        self.menu_dot = spritesheet.image_at(
-            0, 150, 2, colorkey=[255, 0, 220], ignoreTileSize=True
-        )
-        self.menu_dot2 = spritesheet.image_at(
-            20, 150, 2, colorkey=[255, 0, 220], ignoreTileSize=True
-        )
+        self.menu_dot = _make_cursor((0, 220, 255))
+        self.menu_dot2 = _make_cursor((70, 80, 100))
 
     # ---------- ciclo de vida ----------
 
@@ -178,11 +179,6 @@ class MenuScene(Scene):
         self.dashboard.drawText("WORLD", 200, 155, 48)
         sprites = self.level.sprites.spriteCollection
         self.screen.blit(sprites.get("yasmin_idle").image, (2 * 32, 12 * 32))
-        self.screen.blit(sprites.get("bush_1").image, (14 * 32, 12 * 32))
-        self.screen.blit(sprites.get("bush_2").image, (15 * 32, 12 * 32))
-        self.screen.blit(sprites.get("bush_2").image, (16 * 32, 12 * 32))
-        self.screen.blit(sprites.get("bush_2").image, (17 * 32, 12 * 32))
-        self.screen.blit(sprites.get("bush_3").image, (18 * 32, 12 * 32))
         self.screen.blit(sprites.get("drone-1").image,
                          (int(18.5 * 32), 12 * 32))
         best = self.save.progress["best_score"]

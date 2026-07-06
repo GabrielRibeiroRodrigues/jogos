@@ -74,6 +74,7 @@ class Yasmin(EntityBase):
             if self.powerup_timer <= 0:
                 self.powerup_active = False
         self.moveYasmin()
+        self.levelObj.check_platform_landing(self)
         self.camera.move()
         self.applyGravity()
         self.checkEntityCollision()

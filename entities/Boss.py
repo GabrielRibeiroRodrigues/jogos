@@ -12,8 +12,20 @@ JUMP_VEL = -16
 SHOCKWAVE_SPEED = 4
 
 
+STATE_TO_SPRITE = {
+    "idle": "idle",
+    "telegraph_charge": "telegraph_charge",
+    "charge": "charge",
+    "stunned": "stunned",
+    "telegraph_jump": "telegraph_jump",
+    "jump": "jump",
+    "dying": "stunned",
+    "dead": "stunned",
+}
+
+
 class Boss(EntityBase):
-    def __init__(self, screen, x, y, level, sound, dashboard):
+    def __init__(self, screen, x, y, level, sound, dashboard, spriteColl):
         super().__init__(x, y, config.ENEMY_GRAVITY)
         self.rect = pygame.Rect(x * 32, (y - 2) * 32, 64, 64)
         self.screen = screen
@@ -21,6 +33,14 @@ class Boss(EntityBase):
         self.sound = sound
         self.dashboard = dashboard
         self.brain = BossBrain()
+        self.images = {
+            name: spriteColl.get(f"boss_{name}").image
+            for name in STATE_TO_SPRITE.values()
+        }
+        self.enraged_images = {
+            name: spriteColl.get(f"boss_enraged_{name}").image
+            for name in set(STATE_TO_SPRITE.values())
+        }
         self.type = "Mob"
         self.is_boss = True
         self.hp = self.brain.hp
@@ -148,26 +168,16 @@ class Boss(EntityBase):
         x = self.rect.x + camera.x
         y = self.rect.y
         s = self.brain.state
-        flash = self.flash_timer > 0 and (self.flash_timer // 2) % 2 == 0
-        body = (230, 230, 240) if flash else (70, 80, 100)
-        armor = (255, 255, 255) if flash else (110, 120, 145)
         # tremor de telegraph
         if s in ("telegraph_charge", "telegraph_jump"):
             x += random.randint(-2, 2)
-        # corpo
-        pygame.draw.rect(self.screen, body, (x, y + 8, 64, 56))
-        pygame.draw.rect(self.screen, armor, (x + 4, y, 56, 20))
-        pygame.draw.rect(self.screen, armor, (x - 4, y + 24, 10, 28))
-        pygame.draw.rect(self.screen, armor, (x + 58, y + 24, 10, 28))
-        # olho
-        eye_color = (255, 60, 60)
-        if s == "stunned":
-            eye_color = (255, 220, 80)
-        elif s in ("telegraph_charge", "telegraph_jump"):
-            eye_color = (255, 60, 60) if (self.brain.timer // 4) % 2 == 0 else (255, 200, 200)
-        ex = x + 32 + self.brain.facing * 10
-        pygame.draw.circle(self.screen, eye_color, (ex, y + 14), 7)
-        pygame.draw.circle(self.screen, (0, 0, 0), (ex, y + 14), 3)
-        # pernas
-        pygame.draw.rect(self.screen, body, (x + 8, y + 56, 14, 8))
-        pygame.draw.rect(self.screen, body, (x + 42, y + 56, 14, 8))
+        sprite_name = STATE_TO_SPRITE.get(s, "idle")
+        images = self.enraged_images if self.brain.enraged else self.images
+        image = images[sprite_name]
+        if self.brain.facing == -1:
+            image = pygame.transform.flip(image, True, False)
+        flash = self.flash_timer > 0 and (self.flash_timer // 2) % 2 == 0
+        if flash:
+            image = image.copy()
+            image.fill((80, 80, 80, 0), special_flags=pygame.BLEND_RGB_ADD)
+        self.screen.blit(image, (x, y))

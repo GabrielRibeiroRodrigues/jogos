@@ -33,7 +33,7 @@ class AudioManager:
         self.bump = mixer.Sound("./sfx/bump.ogg")
         self.stomp = mixer.Sound("./sfx/stomp.ogg")
         self.jump = mixer.Sound("./sfx/small_jump.ogg")
-        self.death = mixer.Sound("./sfx/death.wav")
+        self.death = mixer.Sound("./sfx/composiia-falha-critica-260131.mp3")
         self.kick = mixer.Sound("./sfx/kick.ogg")
         self.brick_bump = mixer.Sound("./sfx/brick-bump.ogg")
         self.powerup = mixer.Sound("./sfx/powerup.ogg")

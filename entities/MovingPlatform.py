@@ -22,6 +22,16 @@ class MovingPlatform:
         self.startX = x * 32
         self.startY = y * 32
         self.vel = speed  # current velocity, flips when reaching amplitude
+        # posicao real em float: o rect do pygame arredonda para int a cada
+        # atribuicao, entao reler self.rect.x/y como base do proximo passo
+        # (em vez de manter um acumulador float) faz o erro de arredondamento
+        # se acumular e a plataforma andar mais rapido que "speed". delta_x/y
+        # guarda o quanto o rect realmente andou no frame, para o jogador
+        # "montado" andar exatamente o mesmo tanto (ver Level.updateEntities).
+        self.posX = float(self.startX)
+        self.posY = float(self.startY)
+        self.delta_x = 0
+        self.delta_y = 0
         self.image = self._loadSprite()
 
     def _loadSprite(self):
@@ -38,13 +48,21 @@ class MovingPlatform:
 
     def update(self, camera):
         if self.direction == "horizontal":
-            self.rect.x, self.vel = self._clamp(
-                self.rect.x, self.startX, self.vel, self.amplitude
+            old_x = self.rect.x
+            self.posX, self.vel = self._clamp(
+                self.posX, self.startX, self.vel, self.amplitude
             )
+            self.rect.x = round(self.posX)
+            self.delta_x = self.rect.x - old_x
+            self.delta_y = 0
         else:
-            self.rect.y, self.vel = self._clamp(
-                self.rect.y, self.startY, self.vel, self.amplitude
+            old_y = self.rect.y
+            self.posY, self.vel = self._clamp(
+                self.posY, self.startY, self.vel, self.amplitude
             )
+            self.rect.y = round(self.posY)
+            self.delta_y = self.rect.y - old_y
+            self.delta_x = 0
         self.draw(camera)
 
     @staticmethod

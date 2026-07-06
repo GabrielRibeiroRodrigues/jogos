@@ -3,7 +3,7 @@ import pygame
 
 from core import screen as Screen
 from core.scene import Scene
-from classes.Spritesheet import Spritesheet
+from ui.menu_scene import _make_cursor
 
 OPTIONS = 2  # CONTINUAR / MENU
 
@@ -17,13 +17,8 @@ class PauseScene(Scene):
         self.save = save
         self.state = 0
         self.snapshot = None
-        spritesheet = Spritesheet("./img/title_screen.png")
-        self.dot = spritesheet.image_at(
-            0, 150, 2, colorkey=[255, 0, 220], ignoreTileSize=True
-        )
-        self.gray_dot = spritesheet.image_at(
-            20, 150, 2, colorkey=[255, 0, 220], ignoreTileSize=True
-        )
+        self.dot = _make_cursor((0, 220, 255))
+        self.gray_dot = _make_cursor((70, 80, 100))
 
     def on_enter(self) -> None:
         # a surface interna ainda contem o ultimo frame do gameplay

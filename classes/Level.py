@@ -32,6 +32,12 @@ class Level:
         self.enemy_projectiles = []
         self.endPortalActive = True
         self.boss = None
+        self.portal_frames = [
+            self.sprites.spriteCollection.get(f"end_portal_{i}").image
+            for i in range(4)
+        ]
+        self.portal_anim_timer = 0
+        self.portal_anim_frame = 0
 
     def loadLevel(self, levelname):
         log.info("Carregando fase %s", levelname)
@@ -68,7 +74,8 @@ class Level:
             )
         for x, y in entities.get("Boss", []):
             self.boss = Boss(self.screen, x, y, self,
-                             self.sound, self.dashboard)
+                             self.sound, self.dashboard,
+                             self.sprites.spriteCollection)
             self.entityList.append(self.boss)
             self.endPortalActive = False
 
@@ -132,19 +139,40 @@ class Level:
             entity.update(cam)
             if entity.alive is None:
                 self.entityList.remove(entity)
-            if isinstance(entity, MovingPlatform) and entity.alive:
-                platform = entity
-                if player.rect.colliderect(platform.rect):
-                    player_bottom = player.rect.bottom
-                    platform_top = platform.rect.top
-                    if player.vel.y >= 0 and player_bottom >= platform_top and player_bottom <= platform.rect.bottom:
-                        player.rect.bottom = platform_top
-                        player.vel.y = 0
-                        player.onGround = True
-                        if platform.direction == "horizontal":
-                            player.rect.x += int(platform.vel)
-                        else:
-                            player.rect.y += int(platform.vel)
+        # A "colada" do jogador na plataforma acontece em check_platform_landing,
+        # chamada por Yasmin.update() depois do seu proprio moveYasmin(). Se
+        # fosse feita aqui (antes de yasmin.update() no loop do jogo), o
+        # Collider.checkY() do jogador zeraria onGround logo em seguida e o
+        # pulo nunca veria onGround=True enquanto andando de plataforma.
+
+    def check_platform_landing(self, player):
+        for entity in self.entityList:
+            if not (isinstance(entity, MovingPlatform) and entity.alive):
+                continue
+            platform = entity
+            # Nao usar colliderect: apos "colar" o jogador no topo da
+            # plataforma (contato exato, profundidade zero), pygame trata
+            # retangulos so se tocando como NAO colidindo, entao no frame
+            # seguinte a checagem falharia e o jogador cairia. Por isso a
+            # deteccao de "em cima" usa sobreposicao horizontal + folga
+            # vertical tolerante em vez de colliderect.
+            horiz_overlap = (
+                player.rect.right > platform.rect.left
+                and player.rect.left < platform.rect.right
+            )
+            vertical_gap = player.rect.bottom - platform.rect.top
+            if horiz_overlap and player.vel.y >= 0 and -4 <= vertical_gap <= 10:
+                player.rect.bottom = platform.rect.top
+                player.vel.y = 0
+                player.onGround = True
+                # Usa o delta real que o rect da plataforma andou neste
+                # frame (nao int(platform.vel)): o rect arredonda a
+                # posicao float a cada frame, entao truncar vel de novo
+                # aqui dessincroniza o jogador da plataforma aos poucos
+                # (ele "escorrega" por ficar sempre um pouco atras).
+                player.rect.x += platform.delta_x
+                player.rect.y += platform.delta_y
+                return
 
     def checkEndPortal(self, yasminRect):
         if not self.endPortalActive:
@@ -160,30 +188,29 @@ class Level:
 
     def drawLevel(self, camera):
         sky_sprite = self.sprites.spriteCollection.get("sky")
-        try:
-            self.drawBackground(camera)
-            for y in range(0, 15):
-                for x in range(0 - int(camera.pos.x + 1), 20 - int(camera.pos.x - 1)):
-                    if self.level[y][x].sprite is None:
-                        continue
-                    if self.level[y][x].sprite is sky_sprite:
-                        continue
-                    self.level[y][x].sprite.drawSprite(
-                        x + camera.pos.x, y, self.screen
-                    )
-            self.updateEntities(camera)
-            if self.hasEndPortal and self.endPortalRect and self.endPortalActive:
-                drawRect = pygame.Rect(
-                    self.endPortalRect.x + camera.x,
-                    self.endPortalRect.y,
-                    self.endPortalRect.width,
-                    self.endPortalRect.height
+        self.drawBackground(camera)
+        num_cols = len(self.level[0]) if self.level else 0
+        x_start = max(0, 0 - int(camera.pos.x + 1))
+        x_end = min(num_cols, 20 - int(camera.pos.x - 1))
+        for y in range(0, 15):
+            for x in range(x_start, x_end):
+                if self.level[y][x].sprite is None:
+                    continue
+                if self.level[y][x].sprite is sky_sprite:
+                    continue
+                self.level[y][x].sprite.drawSprite(
+                    x + camera.pos.x, y, self.screen
                 )
-                pygame.draw.rect(self.screen, (0, 255, 100), drawRect, 3)
-                inner = drawRect.inflate(-6, -6)
-                pygame.draw.rect(self.screen, (0, 180, 70), inner, 2)
-        except IndexError:
-            return
+        self.updateEntities(camera)
+        if self.hasEndPortal and self.endPortalRect and self.endPortalActive:
+            self.portal_anim_timer += 1
+            if self.portal_anim_timer >= 8:
+                self.portal_anim_timer = 0
+                self.portal_anim_frame = (self.portal_anim_frame + 1) % len(self.portal_frames)
+            self.screen.blit(
+                self.portal_frames[self.portal_anim_frame],
+                (self.endPortalRect.x + camera.x, self.endPortalRect.y),
+            )
 
     def addCloudSprite(self, x, y):
         return
@@ -246,5 +273,6 @@ class Level:
                 self.sound,
                 self.dashboard,
                 self,
+                self.sprites.spriteCollection,
             )
         )

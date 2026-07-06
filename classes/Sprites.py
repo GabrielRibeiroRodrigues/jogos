@@ -12,6 +12,9 @@ class Sprites:
                 "./sprites/Yasmin.json",
                 "./sprites/Drone.json",
                 "./sprites/HeavyBot.json",
+                "./sprites/PowerBox.json",
+                "./sprites/Boss.json",
+                "./sprites/EndPortal.json",
                 "./sprites/BackgroundSprites.json",
                 "./sprites/Portal.json"
             ]
