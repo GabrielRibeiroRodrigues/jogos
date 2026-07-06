@@ -2,7 +2,6 @@ import pygame
 
 from core import config
 from core import fx as FX
-from core import screen as Screen
 from classes.CombatRules import is_stomp, apply_damage
 from classes.Animation import Animation
 from classes.Camera import Camera
@@ -17,7 +16,6 @@ from traits.dash import DashTrait
 from traits.go import GoTrait
 from traits.jump import JumpTrait
 from traits.melee import MeleeTrait
-from classes.Pause import Pause
 
 spriteCollection = Sprites().spriteCollection
 smallAnimation = Animation(
@@ -39,7 +37,6 @@ class Yasmin(EntityBase):
         self.input = Input(self)
         self.inAir = False
         self.inJump = False
-        self.powerUpState = 0
         self.invincibilityFrames = 0
         self.traits = {
             "jumpTrait": JumpTrait(self),
@@ -59,11 +56,7 @@ class Yasmin(EntityBase):
         self.screen = screen
         self.EntityCollider = EntityCollider(self)
         self.dashboard = dashboard
-        self.restart = False
-        self.restart_phase = False
-        self.go_to_menu = False
-        self.pause = False
-        self.pauseObj = Pause(screen, self, dashboard)
+        self.dead = False
         self.was_on_ground = False
         self.max_hearts = config.PLAYER_MAX_HEARTS
         self.hearts = config.PLAYER_MAX_HEARTS
@@ -87,7 +80,7 @@ class Yasmin(EntityBase):
         self.applyGravity()
         self.checkEntityCollision()
         self._checkEnemyProjectiles()
-        self.input.checkForInput()
+        self.input.update()
         if self.onGround and not self.was_on_ground:
             FX.dust(self.rect.centerx, self.rect.bottom)
         self.was_on_ground = self.onGround
@@ -218,33 +211,9 @@ class Yasmin(EntityBase):
     def bounce(self):
         self.traits["bounceTrait"].jump = True
 
-    def killEntity(self, ent):
-        ent.alive = False
-        self.dashboard.points += 100
-
     def gameOver(self):
-        if self.restart_phase:
-            return
-        srf = pygame.Surface(config.INTERNAL_SIZE)
-        srf.set_colorkey((255, 255, 255), pygame.RLEACCEL)
-        srf.set_alpha(128)
-        self.sound.music_channel.stop()
-        self.sound.music_channel.play(self.sound.death)
-        for i in range(500, 20, -2):
-            srf.fill((0, 0, 0))
-            pygame.draw.circle(
-                srf,
-                (255, 255, 255),
-                (int(self.camera.x + self.rect.x) + 16, self.rect.y + 16),
-                i,
-            )
-            self.screen.blit(srf, (0, 0))
-            Screen.present()
-            self.input.checkForInput()
-        while self.sound.music_channel.get_busy():
-            Screen.present()
-            self.input.checkForInput()
-        self.restart_phase = True
+        """Marca a morte; a sequencia visual e conduzida pela GameplayScene."""
+        self.dead = True
 
     def getPos(self):
         return self.camera.x + self.rect.x, self.rect.y
