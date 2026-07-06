@@ -1,56 +1,30 @@
+"""Sentry: torreta estacionaria que telegrafa e atira no jogador (2 HP)."""
 import pygame
 
-from core import config
-from core import fx as FX
-from classes.Collider import Collider
-from entities.EntityBase import EntityBase
+from entities.EnemyBase import EnemyBase
 from entities.Projectile import Projectile
 
 
-class Sentry(EntityBase):
+class Sentry(EnemyBase):
+    POINTS = 200
+    DEATH_COLOR = (255, 90, 90)
+
     RANGE_X = 8 * 32
     RANGE_Y = 2 * 32
     CHARGE_FRAMES = 45
     COOLDOWN_FRAMES = 75
 
     def __init__(self, screen, x, y, level, sound, dashboard):
-        super().__init__(x, y - 1, config.ENEMY_GRAVITY)
-        self.screen = screen
-        self.levelObj = level
-        self.sound = sound
-        self.dashboard = dashboard
-        self.collision = Collider(self, level)
-        self.type = "Mob"
+        super().__init__(screen, x, y, level, sound, dashboard)
         self.hp = 2
         self.max_hp = 2
         self.state = "idle"       # idle -> charging -> cooldown
         self.state_timer = 0
         self.facing = -1
 
-    def update(self, camera):
-        if self.alive is None:
-            return
-        if not self.alive:
-            self.alive = None
-            return
-
-        self.applyGravity()
+    def _behave(self, camera):
         self.rect.y += int(self.vel.y)
         self.collision.checkY()
-
-        if self.hit_stun > 0:
-            self.hit_stun -= 1
-            self.rect.x += int(self.knockback_vel)
-            self.knockback_vel *= 0.8
-            if self.hit_stun == 0 and self.hp <= 0:
-                self.dashboard.points += 200
-                FX.explosion(self.rect.centerx, self.rect.centery, (255, 90, 90))
-                FX.float_text("200", self.rect.x + 3, self.rect.y)
-                FX.shake(6, 3)
-                self.alive = False
-                return
-            self._draw(camera, flash=(self.hit_stun // 2) % 2 == 0)
-            return
 
         player = camera.entity
         dx = player.rect.centerx - self.rect.centerx
