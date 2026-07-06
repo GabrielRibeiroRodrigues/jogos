@@ -22,12 +22,13 @@ DEATH_MAX_RADIUS = 400      # raio inicial do circulo que fecha
 
 
 class GameplayScene(Scene):
-    def __init__(self, screen: pygame.Surface, dashboard, sound,
+    def __init__(self, screen: pygame.Surface, dashboard, sound, save,
                  phase_index: int = 0) -> None:
         super().__init__()
         self.screen = screen
         self.dashboard = dashboard
         self.sound = sound
+        self.save = save
         self.phase_index = phase_index
         self.checkpoint = None      # tile (x, y) do ultimo beacon ativado
         self.mode = "playing"       # "playing" | "dying"
@@ -38,11 +39,12 @@ class GameplayScene(Scene):
     # ---------- ciclo de vida ----------
 
     def on_enter(self) -> None:
-        self.sound.music_channel.stop()
+        self.sound.stop_music()
         self._load_phase()
 
     def _load_phase(self) -> None:
         self.mode = "playing"
+        self.save.record_phase_reached(self.phase_index)
         phase_name = PHASES[self.phase_index]
         phase_display = str(self.phase_index + 1)
 
@@ -66,6 +68,7 @@ class GameplayScene(Scene):
             for ent in self.level.entityList:
                 if ent.type == "Checkpoint" and ent.tile_pos == self.checkpoint:
                     ent.activated = True
+        self.yasmin.camera.snap()
 
         FX.reset()
         FX.phase_banner("FASE " + phase_display)
@@ -80,7 +83,7 @@ class GameplayScene(Scene):
                 event.key in (pygame.K_ESCAPE, pygame.K_F5):
             from ui.pause_scene import PauseScene
             self.manager.push(PauseScene(self.screen, self.dashboard,
-                                         self.sound))
+                                         self.sound, self.save))
             return
         self.yasmin.input.process_event(event)
 
@@ -107,7 +110,8 @@ class GameplayScene(Scene):
     def _start_death(self) -> None:
         self.mode = "dying"
         self.death_timer = DEATH_FRAMES
-        self.sound.music_channel.stop()
+        self.sound.stop_music(0)
+        # jingle de morte toca mesmo com musica desligada (feedback, nao trilha)
         self.sound.music_channel.play(self.sound.death)
 
     def _run_death_frame(self) -> None:
@@ -137,6 +141,6 @@ class GameplayScene(Scene):
         if self.phase_index >= len(PHASES):
             from ui.victory_scene import VictoryScene
             self.manager.switch(VictoryScene(self.screen, self.dashboard,
-                                             self.sound))
+                                             self.sound, self.save))
         else:
             self._load_phase()

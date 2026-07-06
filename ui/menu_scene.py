@@ -1,31 +1,31 @@
-"""Cena do menu principal, com submenu de opcoes (musica/sons)."""
-import json
+"""Cena do menu principal: JOGAR/CONTINUAR/COMO JOGAR/OPCOES/SAIR.
 
+O submenu de opcoes controla musica/sons (liga/desliga e volume 0-10,
+ajustado com as setas esquerda/direita) e persiste via SaveManager.
+"""
 import pygame
 
-from core import config
 from core import fx as FX
-from core.log import get_logger
 from core.scene import Scene
 from classes.Level import Level
 from classes.Spritesheet import Spritesheet
 
-log = get_logger(__name__)
-
-MENU_ENTRIES = 4      # JOGAR / COMO JOGAR / OPCOES / SAIR
-SETTINGS_ENTRIES = 3  # MUSICA / SONS / VOLTAR
+ROW_START_Y = 253
+ROW_SPACING = 40
+DOT_X = 145
+LABEL_X = 180
+VALUE_X = 360
 
 
 class MenuScene(Scene):
-    def __init__(self, screen: pygame.Surface, dashboard, sound) -> None:
+    def __init__(self, screen: pygame.Surface, dashboard, sound, save) -> None:
         super().__init__()
         self.screen = screen
         self.dashboard = dashboard
         self.sound = sound
+        self.save = save
         self.state = 0
         self.inSettings = False
-        self.music = True
-        self.sfx = True
         self.level = Level(screen, sound, dashboard)
         self.level.loadLevel("Phase1")
         spritesheet = Spritesheet("./img/title_screen.png")
@@ -35,7 +35,6 @@ class MenuScene(Scene):
         self.menu_dot2 = spritesheet.image_at(
             20, 150, 2, colorkey=[255, 0, 220], ignoreTileSize=True
         )
-        self._loadSettings()
 
     # ---------- ciclo de vida ----------
 
@@ -46,28 +45,59 @@ class MenuScene(Scene):
         self.dashboard.time = 0
         self.dashboard.ticks = 0
         self.dashboard.yasmin = None
-        if self.music and not self.sound.music_channel.get_busy():
-            self.sound.music_channel.play(self.sound.soundtrack, loops=-1)
+        if self.sound.music_on and not self.sound.music_playing():
+            self.sound.play_music()
 
-    # ---------- settings ----------
+    # ---------- entradas do menu ----------
 
-    def _loadSettings(self) -> None:
-        try:
-            with open(config.SETTINGS_PATH) as jsonData:
-                data = json.load(jsonData)
-            self.music = bool(data.get("sound", True))
-            self.sfx = bool(data.get("sfx", True))
-        except (IOError, OSError, ValueError) as exc:
-            log.warning("settings.json ilegivel (%s); usando padroes", exc)
-            self.music = True
-            self.sfx = True
-            self._saveSettings()
-        self.sound.allowSFX = self.sfx
+    def _main_entries(self):
+        entries = [("JOGAR", self._start_new)]
+        unlocked = self.save.progress["unlocked_phase"]
+        if unlocked > 0:
+            entries.append(
+                ("CONTINUAR - FASE {}".format(unlocked + 1),
+                 self._continue_game)
+            )
+        entries.append(("COMO JOGAR", self._open_howtoplay))
+        entries.append(("OPCOES", self._open_settings))
+        entries.append(("SAIR", self._quit))
+        return entries
 
-    def _saveSettings(self) -> None:
-        data = {"sound": self.music, "sfx": self.sfx}
-        with open(config.SETTINGS_PATH, "w") as outfile:
-            json.dump(data, outfile)
+    def _settings_rows(self):
+        return [
+            ("MUSICA", "toggle_music"),
+            ("VOL. MUSICA", "music_volume"),
+            ("SONS", "toggle_sfx"),
+            ("VOL. SONS", "sfx_volume"),
+            ("VOLTAR", "back"),
+        ]
+
+    # ---------- acoes ----------
+
+    def _start_new(self) -> None:
+        self._start_at_phase(0)
+
+    def _continue_game(self) -> None:
+        self._start_at_phase(self.save.progress["unlocked_phase"])
+
+    def _start_at_phase(self, phase_index: int) -> None:
+        self.sound.stop_music()
+        from ui.gameplay_scene import GameplayScene
+        self.manager.switch(
+            GameplayScene(self.screen, self.dashboard, self.sound,
+                          self.save, phase_index=phase_index)
+        )
+
+    def _open_howtoplay(self) -> None:
+        from ui.howtoplay_scene import HowToPlayScene
+        self.manager.push(HowToPlayScene(self.screen))
+
+    def _open_settings(self) -> None:
+        self.inSettings = True
+        self.state = 0
+
+    def _quit(self) -> None:
+        self.manager.quit()
 
     # ---------- eventos ----------
 
@@ -80,49 +110,52 @@ class MenuScene(Scene):
                 self.state = 0
             else:
                 self.manager.quit()
-        elif event.key in (pygame.K_UP, pygame.K_k):
-            if self.state > 0:
-                self.state -= 1
+            return
+
+        max_state = (len(self._settings_rows()) if self.inSettings
+                     else len(self._main_entries())) - 1
+        if event.key in (pygame.K_UP, pygame.K_k):
+            self.state = max(0, self.state - 1)
         elif event.key in (pygame.K_DOWN, pygame.K_j):
-            max_state = SETTINGS_ENTRIES - 1 if self.inSettings \
-                else MENU_ENTRIES - 1
-            if self.state < max_state:
-                self.state += 1
+            self.state = min(max_state, self.state + 1)
+        elif event.key in (pygame.K_LEFT, pygame.K_RIGHT) and self.inSettings:
+            self._adjust_volume(+1 if event.key == pygame.K_RIGHT else -1)
         elif event.key == pygame.K_RETURN:
             if self.inSettings:
-                self._selectSettings()
+                self._activate_settings_row()
             else:
-                self._selectMain()
+                self._main_entries()[self.state][1]()
 
-    def _selectMain(self) -> None:
-        if self.state == 0:  # JOGAR
-            self.sound.music_channel.stop()
-            from ui.gameplay_scene import GameplayScene
-            self.manager.switch(GameplayScene(self.screen, self.dashboard,
-                                              self.sound))
-        elif self.state == 1:  # COMO JOGAR
-            from ui.howtoplay_scene import HowToPlayScene
-            self.manager.push(HowToPlayScene(self.screen))
-        elif self.state == 2:  # OPCOES
-            self.inSettings = True
-            self.state = 0
-        elif self.state == 3:  # SAIR
-            self.manager.quit()
+    def _adjust_volume(self, delta: int) -> None:
+        _, kind = self._settings_rows()[self.state]
+        if kind == "music_volume":
+            self.sound.set_music_volume(self.sound.music_volume + delta)
+            self.save.settings["music_volume"] = self.sound.music_volume
+        elif kind == "sfx_volume":
+            self.sound.set_sfx_volume(self.sound.sfx_volume + delta)
+            self.save.settings["sfx_volume"] = self.sound.sfx_volume
+            self.sound.play_sfx(self.sound.kick)  # feedback audivel
+        else:
+            return
+        self.save.save_settings()
 
-    def _selectSettings(self) -> None:
-        if self.state == 0:  # MUSICA
-            self.music = not self.music
-            if self.music:
-                self.sound.music_channel.play(self.sound.soundtrack, loops=-1)
+    def _activate_settings_row(self) -> None:
+        _, kind = self._settings_rows()[self.state]
+        if kind == "toggle_music":
+            self.sound.music_on = not self.sound.music_on
+            if self.sound.music_on:
+                self.sound.play_music()
             else:
-                self.sound.music_channel.stop()
-            self._saveSettings()
-        elif self.state == 1:  # SONS
-            self.sfx = not self.sfx
-            self.sound.allowSFX = self.sfx
-            self._saveSettings()
-        elif self.state == 2:  # VOLTAR
+                self.sound.stop_music()
+            self.save.settings["sound"] = self.sound.music_on
+            self.save.save_settings()
+        elif kind == "toggle_sfx":
+            self.sound.allowSFX = not self.sound.allowSFX
+            self.save.settings["sfx"] = self.sound.allowSFX
+            self.save.save_settings()
+        elif kind == "back":
             self.inSettings = False
+            self.state = 0
 
     # ---------- frame ----------
 
@@ -152,23 +185,41 @@ class MenuScene(Scene):
         self.screen.blit(sprites.get("bush_3").image, (18 * 32, 12 * 32))
         self.screen.blit(sprites.get("drone-1").image,
                          (int(18.5 * 32), 12 * 32))
+        best = self.save.progress["best_score"]
+        if best > 0:
+            self.dashboard.drawText(
+                "RECORDE {:06d}".format(best), 240, 452, 14)
 
     def _drawDots(self, count: int) -> None:
         for i in range(count):
             dot = self.menu_dot if self.state == i else self.menu_dot2
-            self.screen.blit(dot, (145, 253 + i * 40))
+            self.screen.blit(dot, (DOT_X, ROW_START_Y + i * ROW_SPACING))
 
     def _drawMenu(self) -> None:
-        self._drawDots(MENU_ENTRIES)
-        self.dashboard.drawText("JOGAR",      180, 260, 24)
-        self.dashboard.drawText("COMO JOGAR", 180, 300, 24)
-        self.dashboard.drawText("OPCOES",     180, 340, 24)
-        self.dashboard.drawText("SAIR",       180, 380, 24)
+        entries = self._main_entries()
+        self._drawDots(len(entries))
+        for i, (label, _) in enumerate(entries):
+            self.dashboard.drawText(
+                label, LABEL_X, ROW_START_Y + 7 + i * ROW_SPACING, 24)
 
     def _drawSettings(self) -> None:
-        self._drawDots(SETTINGS_ENTRIES)
-        self.dashboard.drawText("MUSICA", 180, 260, 24)
-        self.dashboard.drawText("SIM" if self.music else "NAO", 340, 260, 24)
-        self.dashboard.drawText("SONS", 180, 300, 24)
-        self.dashboard.drawText("SIM" if self.sfx else "NAO", 340, 300, 24)
-        self.dashboard.drawText("VOLTAR", 180, 340, 24)
+        rows = self._settings_rows()
+        self._drawDots(len(rows))
+        for i, (label, kind) in enumerate(rows):
+            y = ROW_START_Y + 7 + i * ROW_SPACING
+            self.dashboard.drawText(label, LABEL_X, y, 24)
+            if kind == "toggle_music":
+                self.dashboard.drawText(
+                    "SIM" if self.sound.music_on else "NAO", VALUE_X, y, 24)
+            elif kind == "toggle_sfx":
+                self.dashboard.drawText(
+                    "SIM" if self.sound.allowSFX else "NAO", VALUE_X, y, 24)
+            elif kind == "music_volume":
+                self._drawVolumeBar(VALUE_X, y + 8, self.sound.music_volume)
+            elif kind == "sfx_volume":
+                self._drawVolumeBar(VALUE_X, y + 8, self.sound.sfx_volume)
+
+    def _drawVolumeBar(self, x: int, y: int, volume: int) -> None:
+        for i in range(10):
+            color = (0, 200, 255) if i < volume else (60, 60, 80)
+            pygame.draw.rect(self.screen, color, (x + i * 12, y, 8, 14))

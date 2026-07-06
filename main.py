@@ -8,8 +8,9 @@ import pygame
 from core import config
 from core import fx as FX
 from core import screen as Screen
+from core.audio import AudioManager
+from core.save import SaveManager
 from core.scene import SceneManager
-from classes.Sound import Sound
 from ui.dashboard import Dashboard
 from ui.menu_scene import MenuScene
 
@@ -21,11 +22,12 @@ def main() -> None:
     screen = Screen.get_surface()
     pygame.display.set_caption("Crazy World")
 
-    sound = Sound()
+    save = SaveManager()
+    sound = AudioManager(save.settings)
     dashboard = Dashboard(screen=screen)
 
     manager = SceneManager()
-    manager.push(MenuScene(screen, dashboard, sound))
+    manager.push(MenuScene(screen, dashboard, sound, save))
 
     clock = pygame.time.Clock()
     while manager.running:

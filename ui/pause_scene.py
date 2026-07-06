@@ -9,11 +9,12 @@ OPTIONS = 2  # CONTINUAR / MENU
 
 
 class PauseScene(Scene):
-    def __init__(self, screen: pygame.Surface, dashboard, sound) -> None:
+    def __init__(self, screen: pygame.Surface, dashboard, sound, save) -> None:
         super().__init__()
         self.screen = screen
         self.dashboard = dashboard
         self.sound = sound
+        self.save = save
         self.state = 0
         self.snapshot = None
         spritesheet = Spritesheet("./img/title_screen.png")
@@ -43,7 +44,7 @@ class PauseScene(Scene):
             else:                # MENU
                 from ui.menu_scene import MenuScene
                 self.manager.switch(MenuScene(self.screen, self.dashboard,
-                                              self.sound))
+                                              self.sound, self.save))
 
     def run_frame(self, surface: pygame.Surface) -> None:
         self.screen.blit(self.snapshot, (0, 0))
