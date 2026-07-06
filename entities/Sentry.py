@@ -1,6 +1,7 @@
 import pygame
 
-from classes import FX
+from core import config
+from core import fx as FX
 from classes.Collider import Collider
 from entities.EntityBase import EntityBase
 from entities.Projectile import Projectile
@@ -13,7 +14,7 @@ class Sentry(EntityBase):
     COOLDOWN_FRAMES = 75
 
     def __init__(self, screen, x, y, level, sound, dashboard):
-        super().__init__(x, y - 1, 1.25)
+        super().__init__(x, y - 1, config.ENEMY_GRAVITY)
         self.screen = screen
         self.levelObj = level
         self.sound = sound

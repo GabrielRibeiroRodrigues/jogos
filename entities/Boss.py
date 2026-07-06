@@ -2,7 +2,8 @@ import random
 
 import pygame
 
-from classes import FX
+from core import config
+from core import fx as FX
 from entities.BossBrain import BossBrain
 from entities.EntityBase import EntityBase
 from entities.Projectile import Projectile
@@ -13,7 +14,7 @@ SHOCKWAVE_SPEED = 4
 
 class Boss(EntityBase):
     def __init__(self, screen, x, y, level, sound, dashboard):
-        super().__init__(x, y, 1.25)
+        super().__init__(x, y, config.ENEMY_GRAVITY)
         self.rect = pygame.Rect(x * 32, (y - 2) * 32, 64, 64)
         self.screen = screen
         self.levelObj = level

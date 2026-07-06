@@ -1,6 +1,7 @@
 import json
 import pygame
 
+from core.log import get_logger
 from classes.Sprites import Sprites
 from classes.Tile import Tile
 from entities.Checkpoint import Checkpoint
@@ -11,6 +12,8 @@ from entities.PowerBox import PowerBox
 from entities.MovingPlatform import MovingPlatform
 from entities.Sentry import Sentry
 from entities.Boss import Boss
+
+log = get_logger(__name__)
 
 
 class Level:
@@ -31,6 +34,7 @@ class Level:
         self.boss = None
 
     def loadLevel(self, levelname):
+        log.info("Carregando fase %s", levelname)
         self.entityList = []
         self.hasEndPortal = False
         self.endPortalRect = None
@@ -45,29 +49,28 @@ class Level:
             self.loadEntities(data)
 
     def loadEntities(self, data):
+        # Dados de fase sao first-party: erro aqui e bug de conteudo e deve
+        # falhar alto (um except silencioso ja escondeu bug critico de arena).
         entities = data.get("level", {}).get("entities", {})
-        try:
-            for x, y in entities.get("PowerBox", []):
-                self.addPowerBox(x, y)
-            for x, y in entities.get("Drone", []):
-                self.addDrone(x, y)
-            for x, y in entities.get("HeavyBot", []):
-                self.addHeavyBot(x, y)
-            for x, y in entities.get("Checkpoint", []):
-                self.entityList.append(
-                    Checkpoint(self.screen, x, y, self, self.sound)
-                )
-            for x, y in entities.get("Sentry", []):
-                self.entityList.append(
-                    Sentry(self.screen, x, y, self, self.sound, self.dashboard)
-                )
-            for x, y in entities.get("Boss", []):
-                self.boss = Boss(self.screen, x, y, self,
-                                 self.sound, self.dashboard)
-                self.entityList.append(self.boss)
-                self.endPortalActive = False
-        except Exception:
-            pass
+        for x, y in entities.get("PowerBox", []):
+            self.addPowerBox(x, y)
+        for x, y in entities.get("Drone", []):
+            self.addDrone(x, y)
+        for x, y in entities.get("HeavyBot", []):
+            self.addHeavyBot(x, y)
+        for x, y in entities.get("Checkpoint", []):
+            self.entityList.append(
+                Checkpoint(self.screen, x, y, self, self.sound)
+            )
+        for x, y in entities.get("Sentry", []):
+            self.entityList.append(
+                Sentry(self.screen, x, y, self, self.sound, self.dashboard)
+            )
+        for x, y in entities.get("Boss", []):
+            self.boss = Boss(self.screen, x, y, self,
+                             self.sound, self.dashboard)
+            self.entityList.append(self.boss)
+            self.endPortalActive = False
 
         for platform in entities.get("MovingPlatform", []):
             self.entityList.append(MovingPlatform(

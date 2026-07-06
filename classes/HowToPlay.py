@@ -1,7 +1,7 @@
 import sys
 import pygame
 
-from classes import Screen
+from core import screen as Screen
 
 
 class HowToPlay:

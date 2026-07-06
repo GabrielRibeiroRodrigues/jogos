@@ -1,4 +1,4 @@
-from classes import FX
+from core import fx as FX
 
 
 def setup_function(_):

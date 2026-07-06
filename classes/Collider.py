@@ -14,7 +14,8 @@ class Collider:
                 self.level[self.entity.getPosIndex().y + 1],
                 self.level[self.entity.getPosIndex().y + 2],
             ]
-        except Exception:
+        except IndexError:
+            # entidade fora da grade vertical: sem tiles para colidir no eixo X
             return
         for row in rows:
             tiles = row[self.entity.getPosIndex().x : self.entity.getPosIndex().x + 2]
@@ -37,10 +38,12 @@ class Collider:
                 self.level[self.entity.getPosIndex().y + 1],
                 self.level[self.entity.getPosIndex().y + 2],
             ]
-        except Exception:
+        except IndexError:
+            # caiu abaixo da grade do nivel = buraco: jogador morre,
+            # entidades sem gameOver() sao removidas
             try:
                 self.entity.gameOver()
-            except Exception:
+            except AttributeError:
                 self.entity.alive = None
             return
         for row in rows:

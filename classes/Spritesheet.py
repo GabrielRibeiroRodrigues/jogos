@@ -1,16 +1,19 @@
 import pygame
 
+from core.log import get_logger
+
+log = get_logger(__name__)
+
 
 class Spritesheet(object):
     def __init__(self, filename):
         try:
             self.sheet = pygame.image.load(filename)
-            self.sheet = pygame.image.load(filename)
             if not self.sheet.get_alpha():
                 self.sheet.set_colorkey((0, 0, 0))
         except pygame.error:
-            print("Unable to load spritesheet image:", filename)
-            raise SystemExit
+            log.error("Nao foi possivel carregar spritesheet: %s", filename)
+            raise
 
     def image_at(self, x, y, scalingfactor, colorkey=None, ignoreTileSize=False,
                  xTileSize=16, yTileSize=16):

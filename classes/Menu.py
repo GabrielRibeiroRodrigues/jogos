@@ -2,7 +2,7 @@ import json
 import sys
 import pygame
 
-from classes import Screen
+from core import screen as Screen
 from classes.HowToPlay import HowToPlay
 from classes.Spritesheet import Spritesheet
 

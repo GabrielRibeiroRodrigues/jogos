@@ -1,5 +1,9 @@
 import pygame
 
+from core.log import get_logger
+
+log = get_logger(__name__)
+
 
 class MovingPlatform:
     def __init__(self, x, y, level, screen, direction="horizontal", amplitude=3, speed=1):
@@ -26,7 +30,8 @@ class MovingPlatform:
             tile = pygame.Surface((16, 16))
             tile.blit(sheet, (0, 0), pygame.Rect(4 * 16, 4 * 16, 16, 16))
             return pygame.transform.scale(tile, (64, 16))
-        except Exception:
+        except (pygame.error, FileNotFoundError) as exc:
+            log.warning("tiles.png indisponivel (%s); usando fallback solido", exc)
             surf = pygame.Surface((64, 16))
             surf.fill((82, 96, 124))  # stone gray color
             return surf

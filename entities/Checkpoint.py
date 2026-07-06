@@ -2,7 +2,7 @@ import math
 
 import pygame
 
-from classes import FX
+from core import fx as FX
 from entities.EntityBase import EntityBase
 
 

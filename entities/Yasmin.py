@@ -1,7 +1,8 @@
 import pygame
 
-from classes import FX
-from classes import Screen
+from core import config
+from core import fx as FX
+from core import screen as Screen
 from classes.CombatRules import is_stomp, apply_damage
 from classes.Animation import Animation
 from classes.Camera import Camera
@@ -31,7 +32,7 @@ smallAnimation = Animation(
 
 
 class Yasmin(EntityBase):
-    def __init__(self, x, y, level, screen, dashboard, sound, gravity=0.8):
+    def __init__(self, x, y, level, screen, dashboard, sound, gravity=config.PLAYER_GRAVITY):
         super(Yasmin, self).__init__(x, y, gravity)
         self.camera = Camera(self.rect, self)
         self.sound = sound
@@ -51,7 +52,7 @@ class Yasmin(EntityBase):
         self.attackImage = spriteCollection["yasmin_break"].image
         self.powerup_active = False
         self.powerup_timer = 0
-        self.powerup_duration = 600
+        self.powerup_duration = config.POWERUP_DURATION_FRAMES
         self.projectiles = []
         self.levelObj = level
         self.collision = Collider(self, level)
@@ -64,8 +65,8 @@ class Yasmin(EntityBase):
         self.pause = False
         self.pauseObj = Pause(screen, self, dashboard)
         self.was_on_ground = False
-        self.max_hearts = 3
-        self.hearts = 3
+        self.max_hearts = config.PLAYER_MAX_HEARTS
+        self.hearts = config.PLAYER_MAX_HEARTS
         self.checkpoint = None
 
     def update(self):
@@ -224,7 +225,7 @@ class Yasmin(EntityBase):
     def gameOver(self):
         if self.restart_phase:
             return
-        srf = pygame.Surface((640, 480))
+        srf = pygame.Surface(config.INTERNAL_SIZE)
         srf.set_colorkey((255, 255, 255), pygame.RLEACCEL)
         srf.set_alpha(128)
         self.sound.music_channel.stop()

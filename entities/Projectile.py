@@ -1,6 +1,6 @@
 import pygame
 
-from classes import FX
+from core import fx as FX
 
 
 class Projectile:

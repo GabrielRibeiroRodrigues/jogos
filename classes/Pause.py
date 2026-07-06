@@ -1,9 +1,8 @@
 import pygame
 import sys
 
-from classes import Screen
+from core import screen as Screen
 from classes.Spritesheet import Spritesheet
-from classes.GaussianBlur import GaussianBlur
 
 class Pause:
     def __init__(self, screen, entity, dashboard):
@@ -12,7 +11,7 @@ class Pause:
         self.dashboard = dashboard
         self.state = 0
         self.spritesheet = Spritesheet("./img/title_screen.png")
-        self.pause_srfc = GaussianBlur().filter(self.screen, 0, 0, 640, 480)
+        self.pause_srfc = Screen.blur_surface(self.screen)
         self.dot = self.spritesheet.image_at(
             0, 150, 2, colorkey=[255, 0, 220], ignoreTileSize=True
         )
@@ -58,4 +57,4 @@ class Pause:
                         self.state += 1
 
     def createBackgroundBlur(self):
-        self.pause_srfc = GaussianBlur().filter(self.screen, 0, 0, 640, 480)
+        self.pause_srfc = Screen.blur_surface(self.screen)

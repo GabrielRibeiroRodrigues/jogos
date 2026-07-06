@@ -1,6 +1,7 @@
 import pygame
 
-from classes import FX
+from core import config
+from core import fx as FX
 from classes.Animation import Animation
 from classes.Collider import Collider
 from classes.EntityCollider import EntityCollider
@@ -10,7 +11,7 @@ from traits.leftrightwalk import LeftRightWalkTrait
 
 class HeavyBot(EntityBase):
     def __init__(self, screen, spriteColl, x, y, level, sound, dashboard):
-        super().__init__(x, y - 1, 1.25)
+        super().__init__(x, y - 1, config.ENEMY_GRAVITY)
         self.spriteCollection = spriteColl
         self.animation = Animation(
             [

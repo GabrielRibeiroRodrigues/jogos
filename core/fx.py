@@ -17,6 +17,7 @@ _fade_alpha = 0
 _fade_step = 0
 _banner = None    # dict: text, timer
 _font_cache = {}
+_fade_overlay = None  # surface reutilizada entre frames de fade
 
 
 def reset():
@@ -198,7 +199,9 @@ def draw_screen(screen):
         screen.blit(shadow, (x + 3, 183))
         screen.blit(surf, (x, 180))
     if _fade_alpha > 0:
-        overlay = pygame.Surface(screen.get_size())
-        overlay.fill((0, 0, 0))
-        overlay.set_alpha(_fade_alpha)
-        screen.blit(overlay, (0, 0))
+        global _fade_overlay
+        if _fade_overlay is None or _fade_overlay.get_size() != screen.get_size():
+            _fade_overlay = pygame.Surface(screen.get_size())
+            _fade_overlay.fill((0, 0, 0))
+        _fade_overlay.set_alpha(_fade_alpha)
+        screen.blit(_fade_overlay, (0, 0))

@@ -1,12 +1,15 @@
 import pygame
 
+from core import config
+
 from classes.Maths import Vec2D
 
 
 class EntityBase(object):
     def __init__(self, x, y, gravity):
         self.vel = Vec2D()
-        self.rect = pygame.Rect(x * 32, y * 32, 32, 32)
+        tile = config.TILE_SIZE
+        self.rect = pygame.Rect(x * tile, y * tile, tile, tile)
         self.gravity = gravity
         self.traits = None
         self.alive = True
@@ -41,7 +44,8 @@ class EntityBase(object):
                 pass
 
     def getPosIndex(self):
-        return Vec2D(self.rect.x // 32, self.rect.y // 32)
+        return Vec2D(self.rect.x // config.TILE_SIZE, self.rect.y // config.TILE_SIZE)
 
     def getPosIndexAsFloat(self):
-        return Vec2D(self.rect.x / 32.0, self.rect.y / 32.0)
+        return Vec2D(self.rect.x / float(config.TILE_SIZE),
+                     self.rect.y / float(config.TILE_SIZE))

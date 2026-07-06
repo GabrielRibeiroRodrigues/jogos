@@ -1,8 +1,9 @@
 import sys
 import pygame
 
-from classes import FX
-from classes import Screen
+from core import config
+from core import fx as FX
+from core import screen as Screen
 from classes.Dashboard import Dashboard
 from classes.Level import Level
 from classes.Menu import Menu
@@ -48,7 +49,7 @@ def run_phase(screen, sound, dashboard, phase_name, phase_display, spawn_point=N
             FX.tick_hitstop()
             pygame.event.pump()
             Screen.present()
-            clock.tick(60)
+            clock.tick(config.FPS)
             continue
 
         if yasmin.pause:
@@ -61,7 +62,7 @@ def run_phase(screen, sound, dashboard, phase_name, phase_display, spawn_point=N
             dashboard.update()
 
         Screen.present()
-        clock.tick(60)
+        clock.tick(config.FPS)
 
         if yasmin.restart_phase:
             return "restart", yasmin.checkpoint
