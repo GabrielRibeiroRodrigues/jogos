@@ -10,6 +10,16 @@ class JumpTrait:
         self.wasJumping = False
 
     def jump(self, jumping):
+        # Reset jump count when landing. Precisa rodar ANTES de processar um
+        # pulo novo neste frame: um pulo do chao seta jumpCount=1, mas
+        # onGround so vira False depois (via fisica/colisao no proximo
+        # frame) - se esse reset rodasse no fim da funcao como antes, ele
+        # zerava de volta o jumpCount=1 na mesma chamada, e o jogo "esquecia"
+        # que o pulo do chao ja tinha sido usado, permitindo pulo triplo
+        # (chao + 2 no ar) em vez de duplo (chao + 1 no ar).
+        if self.entity.onGround:
+            self.jumpCount = 0
+
         if jumping:
             if not self.wasJumping:
                 if self.entity.onGround:
@@ -38,10 +48,6 @@ class JumpTrait:
             if (self.initalHeight-self.entity.rect.y) >= self.deaccelerationHeight or self.entity.vel.y == 0:
                 self.entity.inJump = False
                 self.entity.obeyGravity = True
-
-        # Reset jump count when landing
-        if self.entity.onGround:
-            self.jumpCount = 0
 
     def reset(self):
         self.entity.inAir = False

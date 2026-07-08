@@ -86,7 +86,11 @@ class Level:
             ))
 
         for x, y in entities.get("EndPortal", []):
-            self.endPortalRect = pygame.Rect(x * 32, y * 32, 64, 64)
+            # y e a linha onde os "pes" do portal encostam no chao (mesma
+            # convencao de HeavyBot/Boss); como o portal tem 2 tiles de
+            # altura, o rect precisa subir 1 tile a partir dai, senao a
+            # metade de baixo fica desenhada dentro do chao.
+            self.endPortalRect = pygame.Rect(x * 32, (y - 1) * 32, 64, 64)
             self.hasEndPortal = True
 
     def loadLayers(self, data):
