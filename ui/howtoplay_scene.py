@@ -6,7 +6,7 @@ from core.scene import Scene
 CONTROLS = [
     ("MOVER",  "SETA ESQUERDA / DIREITA"),
     ("PULAR",  "ESPACO ou SETA CIMA (2x no ar)"),
-    ("DASH",   "SHIFT ESQUERDO"),
+    ("CORRER", "SEGURE SHIFT"),
     ("ATACAR", "CLIQUE ESQUERDO (3 cliques = combo)"),
     ("PAUSAR", "ESC ou F5"),
 ]
