@@ -165,6 +165,16 @@ class Level:
                 player.rect.bottom = platform.rect.top
                 player.vel.y = 0
                 player.onGround = True
+                # Collider.checkY() reseta inAir/jumpCount ao pousar num
+                # tile solido (via jumpTrait.reset()/bounceTrait.reset()),
+                # mas plataformas nao passam por ali - sem isso, inAir
+                # ficava travado em True e a animacao mostrava a pose de
+                # pulo o tempo todo em cima da plataforma.
+                if player.traits is not None:
+                    if "jumpTrait" in player.traits:
+                        player.traits["jumpTrait"].reset()
+                    if "bounceTrait" in player.traits:
+                        player.traits["bounceTrait"].reset()
                 # Usa o delta real que o rect da plataforma andou neste
                 # frame (nao int(platform.vel)): o rect arredonda a
                 # posicao float a cada frame, entao truncar vel de novo
